@@ -1,0 +1,29 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: andesfin-microservice
+  datasource:
+    url: jdbc:postgresql://localhost:5433/andesfin_db
+    username: andesfin_user
+    password: andesfin_pass
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      # Las tablas las crean los scripts SQL al levantar Docker (docker/init/)
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+    open-in-view: false
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    serialization:
+      write-dates-as-timestamps: false
+
+logging:
+  level:
+    com.andesfin: INFO

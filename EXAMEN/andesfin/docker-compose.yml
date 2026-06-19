@@ -1,0 +1,47 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: andesfin-postgres
+    environment:
+      POSTGRES_DB: andesfin_db
+      POSTGRES_USER: andesfin_user
+      POSTGRES_PASSWORD: andesfin_pass
+    ports:
+      - "5433:5432"
+    volumes:
+      # Los scripts .sql en docker/init se ejecutan AUTOMÁTICAMENTE
+      # al iniciar PostgreSQL por primera vez (entorno limpio).
+      # Orden: 01-create-schema.sql -> 02-insert-data.sql
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U andesfin_user -d andesfin_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - andesfin-network
+    restart: unless-stopped
+
+  app:
+    build: .
+    container_name: andesfin-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_JPA_HIBERNATE_DDL_AUTO: none
+    ports:
+      - "8085:8085"
+    networks:
+      - andesfin-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  andesfin-network:
+    driver: bridge
